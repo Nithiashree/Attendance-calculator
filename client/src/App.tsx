@@ -1,35 +1,64 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from "react";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [attended, setAttended] = useState<number>(0);
+  const [total, setTotal] = useState<number>(0);
+
+  const requiredPercentage = 75;
+
+  const attendancePercentage =
+    total > 0 ? (attended / total) * 100 : 0;
+
+  let message = "";
+
+  if (total > 0) {
+    if (attendancePercentage >= requiredPercentage) {
+      message = "✅ You are safe. Attendance requirement met.";
+    } else {
+      const requiredFraction = requiredPercentage / 100;
+      const classesNeeded = Math.ceil(
+        (requiredFraction * total - attended) / (1 - requiredFraction)
+      );
+
+      message = `⚠️ You need to attend ${classesNeeded} more classes to reach ${requiredPercentage}% attendance.`;
+    }
+  }
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+    <div style={{ padding: "2rem", fontFamily: "sans-serif" }}>
+      <h1>Attendance Calculator</h1>
+
+      <div style={{ marginBottom: "1rem" }}>
+        <label>
+          Classes Attended:
+          <br />
+          <input
+            type="number"
+            value={attended}
+            onChange={(e) => setAttended(Number(e.target.value))}
+          />
+        </label>
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
+
+      <div style={{ marginBottom: "1rem" }}>
+        <label>
+          Total Classes:
+          <br />
+          <input
+            type="number"
+            value={total}
+            onChange={(e) => setTotal(Number(e.target.value))}
+          />
+        </label>
       </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+
+      <h2>
+        Attendance: {attendancePercentage.toFixed(2)}%
+      </h2>
+
+      {message && <p>{message}</p>}
+    </div>
+  );
 }
 
-export default App
+export default App;
